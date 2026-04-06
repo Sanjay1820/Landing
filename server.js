@@ -1,0 +1,85 @@
+const express = require('express');
+const cors = require('cors');
+const multer = require('multer');
+const xlsx = require('xlsx');
+const fs = require('fs');
+const path = require('path');
+
+const app = express();
+const PORT = 5000;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Set up storage for screenshots
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    const dir = './uploads';
+    if (!fs.existsSync(dir)) fs.mkdirSync(dir);
+    cb(null, dir);
+  },
+  filename: (req, file, cb) => {
+    cb(null, `${Date.now()}-${file.originalname}`);
+  }
+});
+const upload = multer({ storage });
+
+const EXCEL_FILE = 'registrations.xlsx';
+
+function updateExcel(data) {
+  let workbook;
+  let worksheet;
+  let existingData = [];
+
+  if (fs.existsSync(EXCEL_FILE)) {
+    workbook = xlsx.readFile(EXCEL_FILE);
+    worksheet = workbook.Sheets[workbook.SheetNames[0]];
+    existingData = xlsx.utils.sheet_to_json(worksheet);
+  } else {
+    workbook = xlsx.utils.book_new();
+  }
+
+  existingData.push(data);
+  const newWorksheet = xlsx.utils.json_to_sheet(existingData);
+  
+  if (workbook.SheetNames.length === 0) {
+    xlsx.utils.book_append_sheet(workbook, newWorksheet, 'Nominations');
+  } else {
+    workbook.Sheets[workbook.SheetNames[0]] = newWorksheet;
+  }
+
+  xlsx.writeFile(workbook, EXCEL_FILE);
+}
+
+app.post('/api/nominate', upload.single('screenshot'), (req, res) => {
+  console.log(`📥 [${new Date().toLocaleTimeString()}] Nomination request received!`);
+  try {
+    const nomination = JSON.parse(req.body.nomination);
+    const entry = {
+      'Submission Date': new Date().toLocaleString(),
+      'Award Name': nomination.award || 'N/A',
+      'Category': nomination.category || 'N/A',
+      'Company Name': nomination.company || 'N/A',
+      'Contact Person': nomination.name || 'N/A',
+      'Mobile Number': nomination.phone || 'N/A',
+      'Email Address': nomination.email || 'N/A',
+      'Transaction ID': nomination.transactionId || 'N/A',
+      'Screenshot Path': req.file ? req.file.filename : 'N/A'
+    };
+    
+    updateExcel(entry);
+    console.log(`✅ Success: Saved to Excel: ${nomination.award} (${nomination.company})`);
+    res.status(200).json({ message: 'Success!' });
+  } catch (error) {
+    console.error('❌ Server Error:', error);
+    res.status(500).json({ error: 'Server Error' });
+  }
+});
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log('\n=============================================');
+  console.log(`🚀 MASTER SYSTEM IS ONLINE (Port ${PORT})`);
+  console.log(`📊 Local Excel: ${path.resolve(EXCEL_FILE)}`);
+  console.log('=============================================\n');
+});

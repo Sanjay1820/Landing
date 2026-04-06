@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Industry Excellence Awards 2026 | Celebrating Industry Leaders</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Poppins:wght@700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Meta tags for SEO -->
+  <meta name="description" content="Recognizing Leaders Across Manufacturing, Retail & Business. Apply for the Industry Excellence Awards 2026 and showcase your achievements.">
+</head>
+<body>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="hero-badge">Excellence Awaits</div>
+    <h1>Industry Excellence<br>Awards 2026</h1>
+    <p>Recognizing the visionaries, innovators, and leaders shaping the future of global industry and commerce.</p>
+    <button class="cta-btn" onclick="scrollToCategories()">Apply Now</button>
+  </header>
+
+  <!-- Categories Section -->
+  <main class="container" id="award-categories">
+    <header class="section-header">
+      <h2>Award Categories</h2>
+      <p style="color: var(--text-secondary)">Discover the categories and nominate your excellence.</p>
+    </header>
+    
+    <div class="grid" id="category-grid">
+      <!-- Dynamic Content Loaded via script.js -->
+    </div>
+  </main>
+
+  <!-- Application Overlay/Modal -->
+  <div class="modal" id="modal-overlay">
+    <div class="modal-content">
+      <div id="modal-step-1">
+        <h3 id="modal-award-title">Nomination Form</h3>
+        <p class="modal-subtitle" id="modal-category-name"></p>
+        
+        <form id="nomination-form-details">
+          <div class="input-group">
+            <label>Company Name</label>
+            <input type="text" id="company-name" placeholder="e.g. Zenith Solutions" required>
+          </div>
+          <div class="input-group">
+            <label>Contact Person</label>
+            <input type="text" id="contact-person" placeholder="e.g. Jane Doe" required>
+          </div>
+          <div class="input-group">
+            <label>Mobile Number</label>
+            <input type="tel" id="mobile-number" placeholder="e.g. +91 99999 99999" required>
+          </div>
+          <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" id="email-address" placeholder="e.g. jane@zenith.com" required>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="submit-btn" onclick="goToStep(2)">Proceed to Payment</button>
+            <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="modal-step-2" style="display: none;">
+        <h3>Payment Verification</h3>
+        <p class="modal-subtitle">Complete the payment to finalize nomination</p>
+        
+        <div class="fee-badge">
+          <span>Application Fee</span>
+          <span><strong>₹999</strong></span>
+        </div>
+
+        <div class="payment-qr" style="background: #fff; padding: 15px; border-radius: 16px; margin-bottom: 20px;">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=yourupi@bank&pn=Awards&am=999" alt="UPI QR Code">
+        </div>
+
+        <form id="nomination-form-payment" onsubmit="event.preventDefault(); submitForm()">
+          <div class="input-group">
+            <label>Transaction ID / UTR Number *</label>
+            <input type="text" id="transaction-id" placeholder="Enter 12-digit transaction ID" required>
+          </div>
+          
+          <div class="input-group">
+            <label>Upload Payment Screenshot *</label>
+            <div class="custom-file-upload">
+              <input type="file" id="payment-screenshot" accept="image/*" required>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="submit-btn" id="submit-btn">Verify & Complete</button>
+            <button type="button" class="cancel-btn" onclick="goToStep(1)">Back</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container" style="text-align: center; border-top: 1px solid var(--glass-border); padding-top: 40px; margin-top: 80px;">
+      <p style="color: var(--text-secondary);">&copy; 2026 Industry Excellence Awards. All rights reserved.</p>
+      <button onclick="exportToExcel()" class="admin-link">📥 This Browser: Download Excel (.xlsx)</button>
+      <a href="/api/nominate" target="_blank" class="admin-link" style="text-decoration: none; display: inline-block;">🌐 Master System: Download Central Excel (.xlsx)</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

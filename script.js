@@ -182,7 +182,7 @@ function loadScript(url) {
   });
 }
 
-// Function to handle form submission
+// Function to handle form submission (Simplified Static Version)
 async function submitForm() {
   const btn = document.getElementById('submit-btn');
   const transactionId = document.getElementById('transaction-id').value;
@@ -193,62 +193,27 @@ async function submitForm() {
     return;
   }
 
-  btn.innerText = 'Submitting to Master System...';
+  btn.innerText = 'Processing Nomination...';
   btn.disabled = true;
 
-  // Add the details to the current nomination
+  // Finalize nomination details
   currentNomination.transactionId = transactionId;
-  currentNomination.screenshotName = screenshot.name;
+  currentNomination.screenshotName = screenshot ? screenshot.name : 'N/A';
   currentNomination.submissionDate = new Date().toLocaleString();
 
-  // 1. Always Save to Local Storage (Serverless Mode)
+  // Save to Browser's Local Storage
   allNominations.push(currentNomination);
   localStorage.setItem('nominations', JSON.stringify(allNominations));
 
-  try {
-    // 2. Try to Sync with Server (Intelligent Mode)
-    const hostname = window.location.hostname;
-    // It's local only if it's 127.0.0.1 or localhost
-    const isLive = hostname !== '127.0.0.1' && hostname !== 'localhost' && window.location.protocol !== 'file:';
-    
-    // In live mode, we use relative /api/nominate. In local mode, we use port 5000.
-    const apiURL = isLive ? '/api/nominate' : `http://${hostname || 'localhost'}:5000/api/nominate`;
-
-    console.log(`📡 Current Mode: ${isLive ? 'LIVE' : 'LOCAL'}`);
-    console.log(`🔗 Target API: ${apiURL}`);
-
-    const formData = new FormData();
-    formData.append('screenshot', screenshot);
-    formData.append('nomination', JSON.stringify(currentNomination));
-
-    const response = await fetch(apiURL, {
-      method: 'POST',
-      body: formData
-    }).catch(e => {
-        console.error('⚠️ Connection failure details:', e);
-        return { ok: false }; 
-    });
-
-    if (response.ok) {
-      alert('✅ Nomination Successfully Submitted to Master System!');
-    } else {
-      // If server fails, we still consider it "Success" since we saved to LocalStorage
-      alert('✅ Nomination Saved Locally! (Server is offline, but your data is safe in this browser)');
-    }
-
+  // Success flow
+  setTimeout(() => {
+    alert('✅ Nomination Successfully Added! Your data is saved safely in this browser.');
     closeModal();
     document.getElementById('nomination-form-details').reset();
     document.getElementById('nomination-form-payment').reset();
-
-  } catch (error) {
-    // Ultimate fallback
-    console.error('Submission processing error:', error);
-    alert('✅ Nomination Saved in Browser!');
-    closeModal();
-  } finally {
     btn.innerText = 'Verify & Complete';
     btn.disabled = false;
-  }
+  }, 1000);
 }
 
 // Export data to Excel
